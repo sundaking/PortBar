@@ -1,0 +1,44 @@
+name: Build Universal Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build universal PortBar.app (arm64 + x86_64)
+        run: |
+          mkdir -p PortBar.app/Contents/MacOS PortBar.app/Contents/Resources
+          cp Info.plist PortBar.app/Contents/Info.plist
+          cp AppIcon.icns PortBar.app/Contents/Resources/AppIcon.icns
+
+          swiftc -O -target arm64-apple-macosx12.0 -framework AppKit \
+            -o PortBar-arm64 PortBar.swift
+          swiftc -O -target x86_64-apple-macosx12.0 -framework AppKit \
+            -o PortBar-x86_64 PortBar.swift
+          lipo -create -output PortBar.app/Contents/MacOS/PortBar PortBar-arm64 PortBar-x86_64
+          rm -f PortBar-arm64 PortBar-x86_64
+
+          codesign -s - -f --identifier com.user.portbar PortBar.app/Contents/MacOS/PortBar
+          codesign -s - -f --identifier com.user.portbar PortBar.app
+          ditto -c -k --sequesterRsrc --keepParent PortBar.app PortBar-universal.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PortBar-universal
+          path: PortBar-universal.zip
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: PortBar-universal.zip
