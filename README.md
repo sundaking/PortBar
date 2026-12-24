@@ -7,7 +7,8 @@
 <p align="center">A zero-dependency native macOS menu bar monitor and process killer for local listening TCP dev ports.</p>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="PortBar menu and options" width="520">
+  <img src="assets/screenshot-actions.png" alt="PortBar port actions" width="440">
+  <img src="assets/screenshot.png" alt="PortBar options" width="440">
 </p>
 
 - **Zero external dependencies:** uses only built-in macOS tools (`lsof`, `ps`, POSIX `kill`)—works immediately on Apple Silicon and Intel Macs (macOS 12+)
